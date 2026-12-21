@@ -1,0 +1,13 @@
+{% extends 'base.html' %}{% block title %}Checkout{% endblock %}{% block content %}
+<h1>Checkout</h1><div class="two"><div>
+<div class="table-wrap"><table><tr><th>Item</th><th>Qty</th><th class="num">Total</th></tr>
+{% for i in items %}<tr><td>{{ i.name }} · {{ i.size }} · {{ i.color }}</td><td>{{ i.quantity }}</td><td class="num">{{ i.line_total|money }}</td></tr>{% endfor %}</table></div>
+<div class="totals"><div><span>Subtotal</span><span>{{ subtotal|money }}</span></div>
+{% if discount > 0 %}<div><span>Discount ({{ code }})</span><span>-{{ discount|money }}</span></div>{% endif %}
+<div class="grand"><span>Total</span><span>{{ total|money }}</span></div></div></div>
+<form method="post" class="card"><label>Promo code (optional)</label>
+<div class="inline" style="width:100%"><input style="width:100%" name="promo_code" value="{{ code }}" placeholder="e.g. WELCOME10"><button class="btn alt small" name="action" value="apply">Apply</button></div>
+<label>Shipping address</label><input name="address" value="{{ user.address or '' }}" required>
+<label>Payment method</label><select name="method"><option value="card">Credit / debit card</option><option value="cash_on_delivery">Cash on delivery</option><option value="wallet">Mobile wallet</option></select>
+<label>Card number (only for card payments)</label><input name="card_number" placeholder="4111 1111 1111 1111" inputmode="numeric">
+<p><button class="btn" name="action" value="pay">Pay {{ total|money }}</button></p></form></div>{% endblock %}

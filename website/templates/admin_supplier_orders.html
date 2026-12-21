@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Supplier orders{% endblock %}{% block content %}
+<h1>Supplier orders</h1>
+<p>Show: <a href="{{ url_for('admin_supplier_orders') }}">all</a> · <a href="{{ url_for('admin_supplier_orders', status='pending') }}">pending</a> · <a href="{{ url_for('admin_supplier_orders', status='received') }}">received</a> · <a href="{{ url_for('admin_supplier_orders', status='cancelled') }}">cancelled</a></p>
+<div class="table-wrap"><table><tr><th>#</th><th>Supplier</th><th>Items</th><th class="num">Units</th><th class="num">Cost</th><th>Created</th><th>Status</th><th></th></tr>
+{% for o in orders %}<tr><td>{{ o.so_id }}</td><td>{{ o.supplier }}</td><td>{{ o['items'] }}</td><td class="num">{{ o.units }}</td><td class="num">{{ o.cost|money }}</td><td>{{ o.created_at.strftime('%Y-%m-%d') }}<br><span class="muted">by {{ o.admin }}</span></td>
+<td>{% if o.status=='pending' %}<span class="badge b-low">Pending</span>{% elif o.status=='received' %}<span class="badge b-ok">Received {{ o.received_at.strftime('%Y-%m-%d') }}</span>{% else %}<span class="badge b-grey">Cancelled</span>{% endif %}</td>
+<td>{% if o.status=='pending' %}<form method="post" action="{{ url_for('admin_supplier_order_action', so_id=o.so_id, action='receive') }}" class="inline"><button class="btn small">Confirm arrival</button></form>
+<form method="post" action="{{ url_for('admin_supplier_order_action', so_id=o.so_id, action='cancel') }}" class="inline"><button class="btn alt small">Cancel</button></form>{% endif %}</td></tr>{% endfor %}</table></div>{% endblock %}

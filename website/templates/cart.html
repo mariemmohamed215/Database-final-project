@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Cart{% endblock %}{% block content %}
+<h1>Shopping cart</h1>
+{% if not items %}<p class="muted">Your cart is empty. <a href="{{ url_for('catalog') }}">Keep shopping</a></p>{% else %}
+<div class="table-wrap"><table><tr><th>Item</th><th>Size</th><th>Colour</th><th class="num">Price</th><th>Quantity</th><th class="num">Total</th><th></th></tr>
+{% for i in items %}<tr><td>{{ i.name }}{% if i.stock_qty < i.quantity %} <span class="badge b-out">only {{ i.stock_qty }} in stock</span>{% endif %}</td><td>{{ i.size }}</td><td>{{ i.color }}</td><td class="num">{{ i.price|money }}</td>
+<td><form method="post" action="{{ url_for('cart_update') }}" class="inline"><input type="hidden" name="product_id" value="{{ i.product_id }}"><input type="number" name="quantity" value="{{ i.quantity }}" min="0"><button class="btn alt small">Update</button></form></td>
+<td class="num">{{ i.line_total|money }}</td>
+<td><form method="post" action="{{ url_for('cart_remove') }}"><input type="hidden" name="product_id" value="{{ i.product_id }}"><button class="btn danger small">Remove</button></form></td></tr>{% endfor %}</table></div>
+<div class="totals"><div class="grand"><span>Subtotal</span><span>{{ subtotal|money }}</span></div></div>
+<p class="right"><a class="btn alt" href="{{ url_for('catalog') }}">Continue shopping</a> <a class="btn" href="{{ url_for('checkout') }}">Proceed to checkout</a></p>{% endif %}{% endblock %}

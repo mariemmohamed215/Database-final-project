@@ -1,0 +1,8 @@
+{% extends 'base.html' %}{% block title %}Sign up{% endblock %}{% block content %}
+<h1>Create your account</h1><form method="post" class="card form">
+<label>Full name</label><input name="full_name" value="{{ f.get('full_name','') }}" required>
+<label>E-mail</label><input type="email" name="email" value="{{ f.get('email','') }}" required>
+<label>Password (min. 6 characters)</label><input type="password" name="password" required>
+<div class="row2"><div><label>Phone</label><input name="phone" value="{{ f.get('phone','') }}"></div>
+<div><label>Address</label><input name="address" value="{{ f.get('address','') }}"></div></div>
+<p><button class="btn">Sign up</button></p></form>{% endblock %}

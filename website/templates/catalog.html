@@ -1,0 +1,24 @@
+{% extends 'base.html' %}{% block title %}Shop{% endblock %}{% block content %}
+<h1>Our collection</h1>
+<form class="filters" method="get">
+<div><label>Search</label><input name="q" value="{{ a.q }}" placeholder="e.g. jeans, dress, hoodie"></div>
+<div><label>Category</label><select name="category"><option value="">All</option>{% for c in categories %}<option value="{{ c.category_id }}" {{ 'selected' if a.category|string == c.category_id|string }}>{{ c.name }}</option>{% endfor %}</select></div>
+<div><label>Size</label><select name="size"><option value="">Any</option>{% for s in sizes %}<option {{ 'selected' if a.size == s }}>{{ s }}</option>{% endfor %}</select></div>
+<div><label>Colour</label><input name="color" value="{{ a.color }}"></div>
+<div><label><input type="checkbox" name="available" value="1" {{ 'checked' if a.available }}> In stock only</label></div>
+<div><button class="btn">Search</button></div></form>
+{% if not products %}<p class="muted">No products match your search.</p>{% endif %}
+<div class="grid">{% for p in products %}<div class="card product">
+<h3>{{ p.name }}</h3><div class="meta">{{ p.category }} · Size {{ p.size }} · {{ p.color }}</div>
+<p class="muted" style="min-height:42px">{{ p.description or '' }}</p>
+<div class="price">{{ p.price|money }}</div>
+<p>{% if not p.is_active %}<span class="badge b-grey">Discontinued</span>
+{% elif p.stock_qty == 0 %}<span class="badge b-out">Out of stock</span>
+{% elif p.stock_qty <= p.reorder_level %}<span class="badge b-low">Only {{ p.stock_qty }} left</span>
+{% else %}<span class="badge b-ok">In stock</span>{% endif %}
+{% if session.role == 'admin' %} <span class="muted">({{ p.stock_qty }} units)</span>{% endif %}</p>
+{% if session.role != 'admin' and p.is_active and p.stock_qty > 0 %}
+<form method="post" action="{{ url_for('cart_add') }}" class="inline">
+<input type="hidden" name="product_id" value="{{ p.product_id }}"><input type="number" name="quantity" value="1" min="1" max="{{ p.stock_qty }}">
+<button class="btn small">Add to cart</button></form>{% endif %}
+</div>{% endfor %}</div>{% endblock %}

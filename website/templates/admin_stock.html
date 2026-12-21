@@ -1,0 +1,6 @@
+{% extends 'base.html' %}{% block title %}Stock{% endblock %}{% block content %}
+<h1>Stock overview</h1><p class="muted">Products at or below their reorder level are listed first. Reordering creates a pending supplier order.</p>
+<div class="table-wrap"><table><tr><th>Product</th><th>Size</th><th>Colour</th><th>Supplier</th><th class="num">In stock</th><th class="num">Reorder level</th><th class="num">On order</th><th>Status</th><th>Reorder</th></tr>
+{% for p in products %}<tr><td>{{ p.name }}</td><td>{{ p.size }}</td><td>{{ p.color }}</td><td>{{ p.supplier }}</td><td class="num">{{ p.stock_qty }}</td><td class="num">{{ p.reorder_level }}</td><td class="num">{{ p.on_order }}</td>
+<td>{% if p.stock_qty == 0 %}<span class="badge b-out">Out of stock</span>{% elif p.stock_qty <= p.reorder_level %}<span class="badge b-low">Low stock</span>{% else %}<span class="badge b-ok">OK</span>{% endif %}</td>
+<td>{% if p.stock_qty <= p.reorder_level %}<form method="post" action="{{ url_for('admin_reorder') }}" class="inline"><input type="hidden" name="product_id" value="{{ p.product_id }}"><input type="number" name="quantity" value="{{ p.reorder_qty }}" min="1"><button class="btn small" {{ 'disabled' if p.on_order > 0 }}>{{ 'Already ordered' if p.on_order > 0 else 'Reorder' }}</button></form>{% else %}-{% endif %}</td></tr>{% endfor %}</table></div>{% endblock %}
